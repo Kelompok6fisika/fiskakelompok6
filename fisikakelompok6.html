@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Hukum Newton II - Lift dengan Beban Berbeda</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #e3edf7 0%, #f3f7fb 100%);
+      color: #1e293b;
+      padding: 12px 14px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .main-title {
+      text-align: center;
+      color: #0f294a;
+      font-size: clamp(1.05rem, 1.8vw, 1.48rem);
+      font-weight: 800;
+      padding: 4px 8px;
+      letter-spacing: 0.25px;
+    }
+
+    .top-row {
+      display: grid;
+      grid-template-columns: 10.5fr 12fr 11fr;
+      gap: 10px;
+      min-height: 520px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 14px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.05);
+    }
+
+    .scene-panel {
+      padding: 10px;
+      gap: 6px;
+    }
+
+    .section-title {
+      color: #0f294a;
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .scene-panel .section-title {
+      text-align: center;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.89rem;
+      font-weight: 600;
+    }
+
+    .text-input,
+    .num-input {
+      height: 30px;
+      background: #f8fafc;
+      color: #0f294a;
+      font-weight: 700;
+      font-size: 0.89rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      padding: 0 8px;
+    }
+
+    .text-input {
+      width: 148px;
+      text-align: right;
+    }
+
+    .num-input {
+      width: 84px;
+      text-align: center;
+      padding: 0 4px;
+    }
+
+    .text-input:focus,
+    .num-input:focus {
+      border-color: #1d6fd6;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(29, 111, 214, 0.15);
+    }
+
+    .num-input::-webkit-outer-spin-button,
+    .num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .num-input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: #d7e0eb;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #1d6fd6;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid #1d6fd6;
+      cursor: pointer;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 6px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #111827;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-start { background: #8ce99a; }
+    .btn-start:hover { background: #ffffff; border-color: #40c057; }
+
+    .btn-pause { background: #ffe066; }
+    .btn-pause:hover { background: #ffffff; border-color: #fab005; }
+
+    .btn-reset { background: #ffa8a8; }
+    .btn-reset:hover { background: #ffffff; border-color: #fa5252; }
+
+    .legend-box {
+      background: #f4f8fc;
+      border: 1px solid #dce5ef;
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .scene-canvas-wrap {
+      flex: 1;
+      position: relative;
+      min-height: 440px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #bdd0e4;
+    }
+
+    #sceneCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .status-banner {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      letter-spacing: 0.2px;
+    }
+
+    .sub-heading {
+      font-weight: 700;
+      color: #1e4976;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .info-box {
+      background: #f4f8fc;
+      border: 1px solid #dce5ef;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .dynamic-box {
+      background: #eef6ff;
+      border: 1px solid #c7ddf2;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    .charts-row {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      height: 285px;
+      box-shadow: 0 4px 14px rgba(15, 41, 74, 0.05);
+    }
+
+    .chart-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 235px;
+    }
+
+    .chart-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    @media (max-width: 1140px) {
+      .top-row {
+        grid-template-columns: 1fr;
+      }
+      .scene-canvas-wrap {
+        height: 460px;
+      }
+      .charts-row {
+        grid-template-columns: repeat(2, 1fr);
+        height: 540px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+        height: 1040px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 class="main-title">
+    SIMULASI HUKUM NEWTON II &nbsp;|&nbsp; LIFT DENGAN BEBAN BERBEDA
+  </h1>
+
+  <div class="top-row">
+    <!-- Panel Kiri: Kontrol -->
+    <section class="panel">
+      <div class="section-title">KONTROL SIMULASI</div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label for="inpMassa">Massa penumpang (kg)</label>
+          <input id="inpMassa" type="text" class="text-input" value="50, 60, 70, 65" />
+        </div>
+      </div>
+
+      <div id="slidersContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+      <div class="btn-row">
+        <button id="btnMulai" class="btn btn-start">▶ Mulai</button>
+        <button id="btnPause" class="btn btn-pause">⏸ Pause</button>
+        <button id="btnReset" class="btn btn-reset">⟲ Reset</button>
+      </div>
+
+      <div class="legend-box">
+        <strong>Status &amp; Gaya</strong><br>
+        <span style="color:#218838; font-weight:700;">● Aman</span>: beban ≤ kapasitas &amp; percepatan ≤ batas nyaman<br>
+        <span style="color:#d97706; font-weight:700;">● Waspada</span>: percepatan melebihi batas nyaman<br>
+        <span style="color:#dc2626; font-weight:700;">● Overload</span>: total massa melebihi kapasitas lift<br>
+        <span style="color:#1d6fd6; font-weight:700;">↑ N</span>: gaya normal &nbsp;|&nbsp;
+        <span style="color:#e63946; font-weight:700;">↓ W</span>: gaya berat
+      </div>
+    </section>
+
+    <!-- Panel Tengah: Animasi -->
+    <section class="panel scene-panel">
+      <div class="section-title">ANIMASI SISTEM</div>
+      <div class="scene-canvas-wrap">
+        <canvas id="sceneCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Panel Kanan: Info -->
+    <section class="panel">
+      <div class="section-title">HASIL DAN KONDISI</div>
+      <div id="lblStatus" class="status-banner"></div>
+
+      <div class="sub-heading">RINGKASAN PERHITUNGAN</div>
+      <div id="lblInfo" class="info-box"></div>
+
+      <div class="sub-heading">KONDISI SAAT INI</div>
+      <div id="lblDinamis" class="dynamic-box"></div>
+    </section>
+  </div>
+
+  <!-- Baris Bawah: 4 Grafik -->
+  <section class="charts-row">
+    <div class="chart-box"><canvas id="chartS"></canvas></div>
+    <div class="chart-box"><canvas id="chartV"></canvas></div>
+    <div class="chart-box"><canvas id="chartA"></canvas></div>
+    <div class="chart-box"><canvas id="chartM"></canvas></div>
+  </section>
+
+  <script>
+    // =====================================================================
+    // 1. KONSTANTA
+    // =====================================================================
+    const TINGGI_LANTAI = 3.0;    // tinggi antar lantai (m)
+    const JUMLAH_LANTAI = 5;
+    const MAKS_PENUMPANG = 10;
+    const DT = 0.005;             // langkah waktu numerik (s)
+    const STEP = 6;               // langkah numerik per frame (0.03 s/frame)
+    const INTERVAL_MS = 30;       // jeda antar frame (ms)
+
+    const WARNA_BAJU = [
+      ["#2563eb", "#1d4ed8"],
+      ["#e11d48", "#be123c"],
+      ["#16a34a", "#15803d"],
+      ["#7c3aed", "#6d28d9"],
+      ["#ea580c", "#c2410c"],
+      ["#0891b2", "#0e7490"],
+      ["#db2777", "#be185d"],
+      ["#475569", "#334155"],
+      ["#92400e", "#78350f"],
+      ["#0d9488", "#0f766e"]
+    ];
+
+    // =====================================================================
+    // 2. MODEL FISIKA
+    // =====================================================================
+    function parseMassa(teks) {
+      const parts = teks.replace(/;/g, ",").split(",");
+      const hasil = [];
+      for (const raw of parts) {
+        const s = raw.trim();
+        if (!s) continue;
+        const val = Number(s);
+        if (!Number.isFinite(val) || val <= 0) return null;
+        hasil.push(val);
+      }
+      if (!hasil.length) return null;
+      return hasil;
+    }
+
+    function simulasiLift(asal, tujuan, aSet, vMaks, overload) {
+      const jarak = Math.abs(tujuan - asal) * TINGGI_LANTAI;
+      const arah = tujuan > asal ? 1 : (tujuan < asal ? -1 : 0);
+
+      if (overload || arah === 0 || jarak === 0) {
+        const nPts = Math.floor(2.5 / DT) + 1;
+        const t = Array.from({ length: nPts }, (_, idx) => idx * DT);
+        const nol = new Array(nPts).fill(0);
+        return {
+          t,
+          s: [...nol],
+          v: [...nol],
+          a: [...nol],
+          sTeo: [...nol],
+          vTeo: [...nol],
+          aTeo: [...nol],
+          arah: 0
+        };
+      }
+
+      const vPuncak = Math.min(vMaks, Math.sqrt(aSet * jarak));
+      const t1 = vPuncak / aSet;                      // waktu dipercepat
+      const t2 = Math.max(0, (jarak - vPuncak * t1) / vPuncak); // waktu kecepatan konstan
+      const t3 = t1;                                   // waktu diperlambat
+      const total = t1 + t2 + t3;
+      const durasi = total + 0.8;
+      const nPts = Math.floor(durasi / DT) + 1;
+
+      const t = new Array(nPts);
+      const sTeo = new Array(nPts);
+      const vTeo = new Array(nPts);
+      const aTeo = new Array(nPts);
+      const sNum = new Array(nPts);
+      const vNum = new Array(nPts);
+      const aNum = new Array(nPts);
+
+      t[0] = 0;
+      sTeo[0] = 0;
+      vTeo[0] = 0;
+      aTeo[0] = aSet;
+      sNum[0] = 0;
+      vNum[0] = 0;
+      aNum[0] = aSet;
+
+      for (let i = 1; i < nPts; i++) {
+        const ti = i * DT;
+        const prevT = (i - 1) * DT;
+        t[i] = ti;
+
+        // Profil analitik
+        if (ti < t1) {
+          aTeo[i] = aSet;
+          vTeo[i] = aSet * ti;
+          sTeo[i] = 0.5 * aSet * ti * ti;
+        } else if (ti < t1 + t2) {
+          aTeo[i] = 0;
+          vTeo[i] = vPuncak;
+          sTeo[i] = 0.5 * aSet * t1 * t1 + vPuncak * (ti - t1);
+        } else if (ti < total) {
+          const rem = total - ti;
+          aTeo[i] = -aSet;
+          vTeo[i] = aSet * rem;
+          sTeo[i] = jarak - 0.5 * aSet * rem * rem;
+        } else {
+          aTeo[i] = 0;
+          vTeo[i] = 0;
+          sTeo[i] = jarak;
+        }
+
+        // Integrasi numerik berdasarkan irisan fase waktu pada [prevT, ti]
+        const overlap = (p, q) => Math.max(0, Math.min(ti, q) - Math.max(prevT, p));
+        const durAccel = overlap(0, t1);
+        const durDecel = overlap(t1 + t2, total);
+        const aAvg = (aSet * durAccel - aSet * durDecel) / DT;
+
+        aNum[i] = aAvg;
+        vNum[i] = Math.max(0, vNum[i - 1] + aAvg * DT);
+        if (ti >= total) vNum[i] = 0;
+        const vAvg = 0.5 * (vNum[i - 1] + vNum[i]);
+        sNum[i] = Math.min(jarak, Math.max(0, sNum[i - 1] + vAvg * DT));
+      }
+
+      return {
+        t,
+        s: sNum.map((val) => arah * val),
+        v: vNum.map((val) => arah * val),
+        a: aNum.map((val) => arah * val),
+        sTeo: sTeo.map((val) => arah * val),
+        vTeo: vTeo.map((val) => arah * val),
+        aTeo: aTeo.map((val) => arah * val),
+        arah
+      };
+    }
+
+    // =====================================================================
+    // 3. STATE & KONTROL UI
+    // =====================================================================
+    const slidersSpec = [
+      { id: "kapasitas", label: "Kapasitas lift (kg)", min: 100, max: 1200, val: 500, step: 10, decimals: 0 },
+      { id: "kabin", label: "Massa kabin lift (kg)", min: 100, max: 1200, val: 400, step: 10, decimals: 0 },
+      { id: "g", label: "Gravitasi g (m/s²)", min: 5, max: 12, val: 10, step: 0.1, decimals: 1 },
+      { id: "a", label: "Percepatan a (m/s²)", min: 0.5, max: 4.0, val: 2.0, step: 0.1, decimals: 1 },
+      { id: "aman", label: "Batas a nyaman (m/s²)", min: 0.5, max: 4.0, val: 2.5, step: 0.1, decimals: 1 },
+      { id: "vmaks", label: "Kecepatan maks (m/s)", min: 0.5, max: 6.0, val: 3.5, step: 0.1, decimals: 1 },
+      { id: "asal", label: "Lantai asal", min: 1, max: JUMLAH_LANTAI, val: 1, step: 1, decimals: 0 },
+      { id: "tujuan", label: "Lantai tujuan", min: 1, max: JUMLAH_LANTAI, val: 5, step: 1, decimals: 0 }
+    ];
+
+    const state = {
+      massaList: [50, 60, 70, 65],
+      params: {
+        kapasitas: 500,
+        kabin: 400,
+        g: 10,
+        a: 2.0,
+        aman: 2.5,
+        vmaks: 3.5,
+        asal: 1,
+        tujuan: 5
+      },
+      summary: null,
+      sim: null,
+      idx: 0,
+      running: false,
+      lastFrameTime: 0,
+      accumMs: 0
+    };
+
+    const numInputs = {};
+    const rangeInputs = {};
+
+    function updateRangeTrack(sl, cfg) {
+      const pct = ((Number(sl.value) - cfg.min) / (cfg.max - cfg.min)) * 100;
+      sl.style.background = `linear-gradient(to right, #1d6fd6 ${pct}%, #d7e0eb ${pct}%)`;
+    }
+
+    function buildControls() {
+      const container = document.getElementById("slidersContainer");
+      slidersSpec.forEach((cfg) => {
+        const group = document.createElement("div");
+        group.className = "control-group";
+
+        const header = document.createElement("div");
+        header.className = "control-header";
+
+        const lbl = document.createElement("label");
+        lbl.htmlFor = `num_${cfg.id}`;
+        lbl.textContent = cfg.label;
+
+        const num = document.createElement("input");
+        num.type = "number";
+        num.id = `num_${cfg.id}`;
+        num.className = "num-input";
+        num.min = cfg.min;
+        num.max = cfg.max;
+        num.step = cfg.step;
+        num.value = cfg.val.toFixed(cfg.decimals);
+
+        const sl = document.createElement("input");
+        sl.type = "range";
+        sl.id = `sl_${cfg.id}`;
+        sl.min = cfg.min;
+        sl.max = cfg.max;
+        sl.step = cfg.step;
+        sl.value = cfg.val;
+        updateRangeTrack(sl, cfg);
+
+        sl.addEventListener("input", () => {
+          const val = Number(sl.value);
+          state.params[cfg.id] = val;
+          num.value = val.toFixed(cfg.decimals);
+          updateRangeTrack(sl, cfg);
+          hitungUlang();
+        });
+
+        num.addEventListener("change", () => {
+          let val = Number(num.value);
+          if (!Number.isFinite(val)) val = state.params[cfg.id];
+          val = Math.min(cfg.max, Math.max(cfg.min, val));
+          val = Math.round(val / cfg.step) * cfg.step;
+          val = Number(val.toFixed(cfg.decimals));
+          state.params[cfg.id] = val;
+          num.value = val.toFixed(cfg.decimals);
+          sl.value = val;
+          updateRangeTrack(sl, cfg);
+          hitungUlang();
+        });
+
+        numInputs[cfg.id] = num;
+        rangeInputs[cfg.id] = sl;
+
+        header.appendChild(lbl);
+        header.appendChild(num);
+        group.appendChild(header);
+        group.appendChild(sl);
+        container.appendChild(group);
+      });
+
+      document.getElementById("inpMassa").addEventListener("change", (e) => {
+        const parsed = parseMassa(e.target.value);
+        if (!parsed) {
+          alert("Format massa tidak valid. Contoh yang benar: 50, 60, 70, 65 (angka positif).");
+          e.target.value = state.massaList.join(", ");
+          return;
+        }
+        state.massaList = parsed;
+        hitungUlang();
+      });
+    }
+
+    // =====================================================================
+    // 4. RENDERING ANIMASI BERLAPIS (CANVAS 2D)
+    // =====================================================================
+    function prepareCanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.floor(rect.width));
+      const h = Math.max(1, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 3.5) {
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const headLen = 10;
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function renderScene() {
+      const canvas = document.getElementById("sceneCanvas");
+      const { ctx, w, h } = prepareCanvas(canvas);
+      if (!state.sim || !state.summary) return;
+
+      const { asal, tujuan, g, kabin, kapasitas } = state.params;
+      const { totalMassa, overload, statusColor } = state.summary;
+      const i = state.idx;
+      const t = state.sim.t[i];
+      const s = state.sim.s[i];
+      const v = state.sim.v[i];
+      const a = state.sim.a[i];
+
+      // Latar belakang gedung & langit bertingkat (tidak flat)
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, "#cfe6ff");
+      bgGrad.addColorStop(0.75, "#e9f3fe");
+      bgGrad.addColorStop(1, "#cbd5e1");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Koordinat ruang: x in [0, 420], y in [0, 540]
+      const scale = Math.min(w / 420, h / 540);
+      const ox = (w - 420 * scale) / 2;
+      const oy = (h - 540 * scale) / 2;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.scale(scale, scale);
+
+      const pxPerMeter = 27.5;
+      const baseFloorY = 472;
+      const cabinH = 2.45 * pxPerMeter;
+      const currentH = (asal - 1) * TINGGI_LANTAI + s; // tinggi dasar kabin dari Lt 1 (m)
+      const yFloor = baseFloorY - currentH * pxPerMeter;
+      const yTop = yFloor - cabinH;
+
+      // Dinding bangunan luar di sekitar shaft
+      const bldgGrad = ctx.createLinearGradient(55, 45, 290, 45);
+      bldgGrad.addColorStop(0, "#dce4ee");
+      bldgGrad.addColorStop(0.5, "#eef3f8");
+      bldgGrad.addColorStop(1, "#cfd9e6");
+      roundRectPath(ctx, 56, 44, 232, baseFloorY - 44, 8);
+      ctx.fillStyle = bldgGrad;
+      ctx.fill();
+      ctx.strokeStyle = "#64748b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Lubang shaft lift gelap berdimensi
+      const shaftGrad = ctx.createLinearGradient(84, 0, 260, 0);
+      shaftGrad.addColorStop(0, "#94a3b8");
+      shaftGrad.addColorStop(0.15, "#e2e8f0");
+      shaftGrad.addColorStop(0.85, "#cbd5e1");
+      shaftGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = shaftGrad;
+      ctx.fillRect(84, 52, 176, baseFloorY - 52);
+
+      // Rel panduan kiri & kanan di dalam shaft
+      ctx.fillStyle = "#475569";
+      ctx.fillRect(87, 52, 4, baseFloorY - 52);
+      ctx.fillRect(253, 52, 4, baseFloorY - 52);
+
+      // Garis lantai 1..5 dan penanda lantai tujuan
+      for (let n = 1; n <= JUMLAH_LANTAI; n++) {
+        const yL = baseFloorY - (n - 1) * TINGGI_LANTAI * pxPerMeter;
+        const isTarget = n === tujuan;
+        const isOrigin = n === asal;
+
+        ctx.save();
+        ctx.strokeStyle = isTarget ? "#16a34a" : (isOrigin ? "#2563eb" : "#94a3b8");
+        ctx.lineWidth = isTarget ? 2.4 : 1.3;
+        ctx.setLineDash(isTarget ? [] : [6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(46, yL);
+        ctx.lineTo(286, yL);
+        ctx.stroke();
+        ctx.restore();
+
+        // Badge nomor lantai
+        roundRectPath(ctx, 10, yL - 11, 34, 22, 5);
+        ctx.fillStyle = isTarget ? "#dcfce7" : "#ffffff";
+        ctx.fill();
+        ctx.strokeStyle = isTarget ? "#16a34a" : "#94a3b8";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = isTarget ? "#15803d" : "#1e293b";
+        ctx.font = "bold 11px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`Lt ${n}`, 27, yL + 0.5);
+      }
+
+      // Tanah / dasar bangunan
+      const groundGrad = ctx.createLinearGradient(0, baseFloorY, 0, 540);
+      groundGrad.addColorStop(0, "#64748b");
+      groundGrad.addColorStop(1, "#334155");
+      ctx.fillStyle = groundGrad;
+      ctx.fillRect(0, baseFloorY, 420, 540 - baseFloorY);
+
+      // Katrol atas & counterweight (pemberat penyeimbang)
+      const cwTopY = Math.max(66, Math.min(baseFloorY - 72, 68 + currentH * pxPerMeter * 0.72));
+      const cwH = 48;
+
+      // Kabel kabin & counterweight
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(172, 34);
+      ctx.lineTo(172, yTop);
+      ctx.moveTo(172, 20);
+      ctx.lineTo(324, 20);
+      ctx.moveTo(324, 34);
+      ctx.lineTo(324, cwTopY);
+      ctx.stroke();
+
+      // Roda katrol berputar sesuai perpindahan s
+      const rotAngle = (s * pxPerMeter) / 14;
+      [
+        { cx: 186, cy: 34, dir: 1 },
+        { cx: 310, cy: 34, dir: -1 }
+      ].forEach((p) => {
+        ctx.save();
+        ctx.translate(p.cx, p.cy);
+        ctx.rotate(rotAngle * p.dir);
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fillStyle = "#3b82f6";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#1e3a8a";
+        ctx.stroke();
+
+        ctx.strokeStyle = "#eff6ff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-10, 0);
+        ctx.lineTo(10, 0);
+        ctx.moveTo(0, -10);
+        ctx.lineTo(0, 10);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // Counterweight
+      const cwGrad = ctx.createLinearGradient(304, cwTopY, 344, cwTopY + cwH);
+      cwGrad.addColorStop(0, "#94a3b8");
+      cwGrad.addColorStop(1, "#475569");
+      roundRectPath(ctx, 304, cwTopY, 40, cwH, 5);
+      ctx.fillStyle = cwGrad;
+      ctx.fill();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("CW", 324, cwTopY + cwH / 2);
+
+      // Kabin lift (panel dalam, bingkai luar, dan aksen cahaya)
+      const cabinBg = overload ? "#ffe4e6" : "#fffbeb";
+      roundRectPath(ctx, 94, yTop, 156, cabinH, 7);
+      ctx.fillStyle = cabinBg;
+      ctx.fill();
+
+      // Efek pencahayaan atas kabin
+      const lightGrad = ctx.createLinearGradient(0, yTop, 0, yTop + cabinH);
+      lightGrad.addColorStop(0, "rgba(255, 255, 255, 0.7)");
+      lightGrad.addColorStop(1, "rgba(148, 163, 184, 0.14)");
+      roundRectPath(ctx, 94, yTop, 156, cabinH, 7);
+      ctx.fillStyle = lightGrad;
+      ctx.fill();
+
+      // Bingkai kabin
+      roundRectPath(ctx, 94, yTop, 156, cabinH, 7);
+      ctx.strokeStyle = overload ? "#dc2626" : statusColor;
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Lantai kabin tebal
+      ctx.fillStyle = overload ? "#b91c1c" : "#334155";
+      ctx.fillRect(92, yFloor - 6, 160, 7);
+
+      // Penumpang (ukuran skala mengikuti massa & efek gerak vertikal kecil saat percepatan)
+      const visiblePassengers = state.massaList.slice(0, MAKS_PENUMPANG);
+      const bobOffset = Math.max(-3.5, Math.min(3.5, -a * 1.2));
+
+      if (visiblePassengers.length > 0) {
+        const usableW = 142;
+        const startX = 101;
+        const slotW = usableW / visiblePassengers.length;
+
+        visiblePassengers.forEach((m, idxP) => {
+          const cx = startX + slotW * (idxP + 0.5);
+          const scaleM = Math.min(1.24, Math.max(0.74, Math.pow(m / 65, 0.32)));
+          const bodyW = Math.min(slotW * 0.68, 16 * scaleM);
+          const bodyH = 26 * scaleM;
+          const headR = Math.min(7.2, Math.max(4.2, slotW * 0.28)) * Math.min(1.12, Math.max(0.85, scaleM));
+
+          const footY = yFloor - 6;
+          const hipY = footY - 10 * scaleM + bobOffset * 0.4;
+          const torsoTopY = hipY - bodyH;
+          const headY = torsoTopY - headR - 2;
+
+          const [bajuTerang, bajuGelap] = WARNA_BAJU[idxP % WARNA_BAJU.length];
+
+          // Bayangan di lantai kabin
+          ctx.fillStyle = "rgba(15, 23, 42, 0.18)";
+          ctx.beginPath();
+          ctx.ellipse(cx, footY, bodyW * 0.52, 2.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Kaki
+          ctx.strokeStyle = "#1e293b";
+          ctx.lineWidth = Math.max(2, 2.8 * scaleM);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(cx - bodyW * 0.22, hipY);
+          ctx.lineTo(cx - bodyW * 0.24, footY);
+          ctx.moveTo(cx + bodyW * 0.22, hipY);
+          ctx.lineTo(cx + bodyW * 0.24, footY);
+          ctx.stroke();
+
+          // Badan / baju dengan gradasi
+          const torsoGrad = ctx.createLinearGradient(cx - bodyW / 2, torsoTopY, cx + bodyW / 2, hipY);
+          torsoGrad.addColorStop(0, bajuTerang);
+          torsoGrad.addColorStop(1, bajuGelap);
+          roundRectPath(ctx, cx - bodyW / 2, torsoTopY, bodyW, bodyH, 5);
+          ctx.fillStyle = torsoGrad;
+          ctx.fill();
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Kepala
+          const headGrad = ctx.createRadialGradient(cx - headR * 0.3, headY - headR * 0.3, 1, cx, headY, headR);
+          headGrad.addColorStop(0, "#fed7aa");
+          headGrad.addColorStop(1, "#ea9c62");
+          ctx.beginPath();
+          ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+          ctx.fillStyle = headGrad;
+          ctx.fill();
+          ctx.strokeStyle = "#7c2d12";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+
+          // Mata kecil
+          ctx.fillStyle = "#0f172a";
+          ctx.beginPath();
+          ctx.arc(cx - headR * 0.32, headY - 0.5, 1.1, 0, Math.PI * 2);
+          ctx.arc(cx + headR * 0.32, headY - 0.5, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Label massa di bawah kaki
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 9.5px 'Segoe UI', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillText(`${m}`, cx, footY + 2);
+        });
+      }
+
+      // Vektor Gaya Normal (N, ke atas) dan Gaya Berat (W, ke bawah)
+      const nPenumpang = totalMassa * (g + a);
+      const wPenumpang = totalMassa * g;
+      const midCabinY = (yTop + yFloor) / 2;
+
+      const nLen = Math.max(18, Math.min(64, 42 * (nPenumpang / Math.max(wPenumpang, 1))));
+      const wLen = 42;
+
+      // Panah N (biru, ke atas)
+      drawArrow(ctx, 368, midCabinY, 368, midCabinY - nLen, "#1d6fd6", 3.5);
+      ctx.fillStyle = "#1d6fd6";
+      ctx.font = "bold 12px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("N", 368, midCabinY - nLen - 4);
+
+      // Panah W (merah, ke bawah)
+      drawArrow(ctx, 398, midCabinY, 398, midCabinY + wLen, "#e63946", 3.5);
+      ctx.fillStyle = "#e63946";
+      ctx.textBaseline = "top";
+      ctx.fillText("W", 398, midCabinY + wLen + 4);
+
+      // Alarm overload berkedip
+      if (overload && Math.floor(t * 4) % 2 === 0) {
+        roundRectPath(ctx, 102, Math.max(54, yTop - 28), 140, 22, 6);
+        ctx.fillStyle = "#dc2626";
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("⚠ OVERLOAD!", 172, Math.max(65, yTop - 17));
+      }
+
+      // Banner telemetri bawah animasi
+      const arahLabel = v > 0.02 ? "▲ NAIK" : (v < -0.02 ? "▼ TURUN" : "■ DIAM");
+      ctx.fillStyle = "#0f294a";
+      ctx.fillRect(0, 512, 420, 28);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 11.5px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        `${arahLabel}  |  t = ${t.toFixed(2)} s   h = ${currentH.toFixed(2)} m   v = ${v.toFixed(2)} m/s   m = ${totalMassa}/${kapasitas} kg`,
+        210,
+        526
+      );
+
+      ctx.restore();
+    }
+
+    // =====================================================================
+    // 5. GRAFIK (HTML5 CANVAS)
+    // =====================================================================
+    function computeTicks(min, max, targetCount = 5) {
+      const span = max - min || 1;
+      const rawStep = span / targetCount;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      let nice;
+      if (norm < 1.5) nice = 1;
+      else if (norm < 3) nice = 2;
+      else if (norm < 7) nice = 5;
+      else nice = 10;
+      const step = nice * mag;
+      const start = Math.ceil(min / step - 1e-9) * step;
+      const ticks = [];
+      for (let val = start; val <= max + step * 1e-6; val += step) {
+        ticks.push(Math.abs(val) < 1e-10 ? 0 : val);
+      }
+      return { ticks, step };
+    }
+
+    function formatTick(val, step) {
+      if (Math.abs(val) < 1e-9) return "0";
+      if (Math.abs(val) >= 1000) return `${(val / 1000).toFixed(1)}k`;
+      if (step >= 1) return val.toFixed(0);
+      if (step >= 0.1) return val.toFixed(1);
+      return val.toFixed(2);
+    }
+
+    function drawPlotBase(canvas, title, xLabel, yLabel, xMin, xMax, yMin, yMax) {
+      const { ctx, w, h } = prepareCanvas(canvas);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      const pad = { left: 50, right: 12, top: 26, bottom: 32 };
+      const pw = Math.max(10, w - pad.left - pad.right);
+      const ph = Math.max(10, h - pad.top - pad.bottom);
+
+      const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin || 1)) * pw;
+      const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin || 1)) * ph;
+
+      ctx.fillStyle = "#0f294a";
+      ctx.font = "bold 12px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(title, pad.left + pw / 2, 5);
+
+      const xt = computeTicks(xMin, xMax, 5);
+      const yt = computeTicks(yMin, yMax, 5);
+
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.1)";
+      ctx.lineWidth = 1;
+      ctx.font = "10px 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#475569";
+
+      xt.ticks.forEach((xv) => {
+        const px = mapX(xv);
+        ctx.beginPath();
+        ctx.moveTo(px, pad.top);
+        ctx.lineTo(px, pad.top + ph);
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillText(formatTick(xv, xt.step), px, pad.top + ph + 4);
+      });
+
+      yt.ticks.forEach((yv) => {
+        const py = mapY(yv);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, py);
+        ctx.lineTo(pad.left + pw, py);
+        ctx.stroke();
+
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.fillText(formatTick(yv, yt.step), pad.left - 5, py);
+      });
+
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(pad.left, pad.top, pw, ph);
+
+      ctx.fillStyle = "#1e293b";
+      ctx.font = "10.5px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(xLabel, pad.left + pw / 2, h - 2);
+
+      ctx.save();
+      ctx.translate(12, pad.top + ph / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.fillText(yLabel, 0, 0);
+      ctx.restore();
+
+      return { ctx, pad, pw, ph, mapX, mapY };
+    }
+
+    function drawTimeChart(canvas, title, yLabel, tArr, yNum, yTeo, idxMax, numColor) {
+      const tEnd = Math.max(tArr[tArr.length - 1], 1.0);
+      let lo = 0, hi = 0;
+      for (let i = 0; i < tArr.length; i++) {
+        lo = Math.min(lo, yNum[i], yTeo[i]);
+        hi = Math.max(hi, yNum[i], yTeo[i]);
+      }
+      const padRange = Math.max((hi - lo) * 0.15, 0.35);
+      const yMin = lo - padRange;
+      const yMax = hi + padRange;
+
+      const { ctx, pad, pw, ph, mapX, mapY } = drawPlotBase(
+        canvas, title, "t (s)", yLabel, 0, tEnd, yMin, yMax
+      );
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, pw, ph);
+      ctx.clip();
+
+      // Garis analitik
+      ctx.beginPath();
+      for (let i = 0; i < tArr.length; i++) {
+        const px = mapX(tArr[i]);
+        const py = mapY(yTeo[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Garis numerik sampai frame aktif
+      ctx.beginPath();
+      for (let i = 0; i <= idxMax; i++) {
+        const px = mapX(tArr[i]);
+        const py = mapY(yNum[i]);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = numColor;
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      // Marker posisi saat ini
+      const mx = mapX(tArr[idxMax]);
+      const my = mapY(yNum[idxMax]);
+      ctx.beginPath();
+      ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = numColor;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawNormalMassChart() {
+      const canvas = document.getElementById("chartM");
+      const { totalMassa } = state.summary;
+      const { kapasitas, g, a } = state.params;
+      const aEff = state.sim.arah * a;
+      const factor = Math.max(0.1, g + aEff);
+
+      const xMax = Math.max(kapasitas * 1.35, totalMassa * 1.15, 100);
+      const yMax = xMax * factor * 1.08;
+
+      const { ctx, pad, pw, ph, mapX, mapY } = drawPlotBase(
+        canvas, "Gaya Normal N vs Massa", "Total massa (kg)", "N (N)", 0, xMax, 0, yMax
+      );
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.left, pad.top, pw, ph);
+      ctx.clip();
+
+      // Area kapasitas aman
+      const kapPx = mapX(Math.min(kapasitas, xMax));
+      ctx.fillStyle = "rgba(22, 163, 74, 0.14)";
+      ctx.fillRect(pad.left, pad.top, Math.max(0, kapPx - pad.left), ph);
+
+      // Garis batas kapasitas
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(kapPx, pad.top);
+      ctx.lineTo(kapPx, pad.top + ph);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Garis linear N = m * (g + a_eff)
+      ctx.beginPath();
+      ctx.moveTo(mapX(0), mapY(0));
+      ctx.lineTo(mapX(xMax), mapY(xMax * factor));
+      ctx.strokeStyle = "#7c3aed";
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Titik kondisi saat ini
+      const curN = totalMassa * factor;
+      ctx.beginPath();
+      ctx.arc(mapX(totalMassa), mapY(curN), 5.8, 0, Math.PI * 2);
+      ctx.fillStyle = "#f97316";
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderCharts() {
+      const { t, s, v, a, sTeo, vTeo, aTeo } = state.sim;
+      drawTimeChart(document.getElementById("chartS"), "Perpindahan vs Waktu", "s (m)", t, s, sTeo, state.idx, "#1d6fd6");
+      drawTimeChart(document.getElementById("chartV"), "Kecepatan vs Waktu", "v (m/s)", t, v, vTeo, state.idx, "#16a34a");
+      drawTimeChart(document.getElementById("chartA"), "Percepatan vs Waktu", "a (m/s²)", t, a, aTeo, state.idx, "#ea580c");
+      drawNormalMassChart();
+    }
+
+    // =====================================================================
+    // 6. PERHITUNGAN & LOOP ANIMASI
+    // =====================================================================
+    function hitungUlang() {
+      const { kapasitas, kabin, g, a, aman, vmaks, asal, tujuan } = state.params;
+      const totalMassa = state.massaList.reduce((acc, m) => acc + m, 0);
+      const overload = totalMassa > kapasitas;
+      const sim = simulasiLift(asal, tujuan, a, vmaks, overload);
+
+      let statusText, statusColor, textColor;
+      if (overload) {
+        statusText = `OVERLOAD - melebihi kapasitas ${totalMassa - kapasitas} kg`;
+        statusColor = "#dc2626";
+        textColor = "#ffffff";
+      } else if (sim.arah === 0) {
+        statusText = "DIAM - lift tidak bergerak / di lantai yang sama";
+        statusColor = "#eab308";
+        textColor = "#111827";
+      } else if (a > aman) {
+        statusText = "WASPADA - percepatan melebihi batas nyaman";
+        statusColor = "#f97316";
+        textColor = "#ffffff";
+      } else {
+        statusText = "AMAN - beban sesuai & gerak lift terkendali";
+        statusColor = "#16a34a";
+        textColor = "#ffffff";
+      }
+
+      const beratTotal = totalMassa * g;
+      const nNaik = totalMassa * (g + a);
+      const nTurun = totalMassa * (g - a);
+      const nDiam = beratTotal;
+
+      state.summary = {
+        totalMassa,
+        overload,
+        statusColor,
+        beratTotal,
+        nNaik,
+        nTurun,
+        nDiam
+      };
+      state.sim = sim;
+      state.idx = 0;
+      state.running = false;
+
+      const lblStatus = document.getElementById("lblStatus");
+      lblStatus.textContent = statusText;
+      lblStatus.style.background = statusColor;
+      lblStatus.style.color = textColor;
+
+      const selisihKapasitas = overload
+        ? `Kelebihan beban: <strong>${(totalMassa - kapasitas).toFixed(1)} kg</strong>`
+        : `Sisa kapasitas: <strong>${(kapasitas - totalMassa).toFixed(1)} kg</strong>`;
+
+      document.getElementById("lblInfo").innerHTML =
+        `Jumlah penumpang: <strong>${state.massaList.length} orang</strong> (${state.massaList.join(", ")} kg)<br>` +
+        `Total massa: <strong>${totalMassa.toFixed(1)} kg</strong> / ${kapasitas} kg<br>` +
+        `${selisihKapasitas}<br>` +
+        `Gaya berat W = m·g: <strong>${beratTotal.toFixed(1)} N</strong><br>` +
+        `Gaya normal (diam / v tetap): <strong>${nDiam.toFixed(1)} N</strong><br>` +
+        `Gaya normal (percepatan naik): <strong>${nNaik.toFixed(1)} N</strong><br>` +
+        `Gaya normal (percepatan turun): <strong>${nTurun.toFixed(1)} N</strong>`;
+
+      segarkan(0);
+    }
+
+    function segarkan(i) {
+      state.idx = i;
+      const { t, s, v, a } = state.sim;
+      const { totalMassa } = state.summary;
+      const { g, kabin } = state.params;
+
+      const nSaatIni = totalMassa * (g + a[i]);
+      const tKabelSaatIni = (totalMassa + kabin) * (g + a[i]);
+
+      document.getElementById("lblDinamis").innerHTML =
+        `Waktu t = <strong>${t[i].toFixed(2)} s</strong><br>` +
+        `Perpindahan s = <strong>${s[i].toFixed(2)} m</strong><br>` +
+        `Kecepatan v = <strong>${v[i].toFixed(2)} m/s</strong><br>` +
+        `Percepatan a = <strong>${a[i].toFixed(2)} m/s²</strong><br>` +
+        `Gaya normal N = <strong>${nSaatIni.toFixed(1)} N</strong><br>` +
+        `Tegangan tali T = <strong>${tKabelSaatIni.toFixed(1)} N</strong>`;
+
+      renderScene();
+      renderCharts();
+    }
+
+    function loop(timestamp) {
+      if (state.running && state.sim) {
+        if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+        const dt = timestamp - state.lastFrameTime;
+        state.lastFrameTime = timestamp;
+        state.accumMs += dt;
+
+        let changed = false;
+        while (state.accumMs >= INTERVAL_MS && state.running) {
+          state.accumMs -= INTERVAL_MS;
+          const n = state.sim.t.length;
+          state.idx = Math.min(state.idx + STEP, n - 1);
+          changed = true;
+          if (state.idx >= n - 1) {
+            state.running = false;
+          }
+        }
+        if (changed) {
+          segarkan(state.idx);
+        }
+      } else {
+        state.lastFrameTime = timestamp;
+      }
+      requestAnimationFrame(loop);
+    }
+
+    document.getElementById("btnMulai").addEventListener("click", () => {
+      if (!state.sim) return;
+      if (state.idx >= state.sim.t.length - 1) {
+        state.idx = 0;
+      }
+      state.accumMs = 0;
+      state.lastFrameTime = performance.now();
+      state.running = true;
+    });
+
+    document.getElementById("btnPause").addEventListener("click", () => {
+      state.running = false;
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.running = false;
+      state.accumMs = 0;
+      segarkan(0);
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.sim) {
+        renderScene();
+        renderCharts();
+      }
+    });
+
+    buildControls();
+    hitungUlang();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
